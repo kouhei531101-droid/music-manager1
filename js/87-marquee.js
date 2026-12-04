@@ -14,7 +14,7 @@
    ========================================================= */
 
 var MQ_SPEED = 35, MQ_START_DELAY = 1.0, MQ_GAP_EM = 2.5;   // 速さ（px/秒）・最初に出したときに待つ秒数・すき間（文字の大きさの倍）
-var MQ_TARGETS = ['np-title', 'np-sub', 'pb-title'];
+var MQ_TARGETS = ['np-title', 'np-sub', 'np-album', 'pb-title'];   // np-album：アルバムの行（スマホ版 v8.25.8）
 var mq = { state: {}, ro: null, reduced: false };
 (function () {
   var m = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -113,7 +113,7 @@ function _mqObserve() {
   }
   // 再生画面を描いたあと：アーティストとアルバムの行
   var nr = window.npRender;
-  if (typeof nr === 'function') window.npRender = function () { var r = nr.apply(this, arguments); try { marqueeApply('np-sub'); _mqObserve(); } catch (e) { console.warn(e); } return r; };
+  if (typeof nr === 'function') window.npRender = function () { var r = nr.apply(this, arguments); try { marqueeApply('np-sub'); marqueeApply('np-album'); _mqObserve(); } catch (e) { console.warn(e); } return r; };
   // 再生バーの曲名
   var up = window.updatePlayerUi;
   // スマホ版 v8.24.2：測るのは次のフレームの前に1回だけ（続けて呼ばれてもまとめる。一覧を作り直した直後に、その場で画面全体の並べ直しを起こさない）

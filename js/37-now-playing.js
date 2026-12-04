@@ -134,6 +134,7 @@ function _npEnsureDom() {
       '<div class="np-info">' +
         '<div class="np-title" id="np-title"></div>' +
         '<div class="np-sub" id="np-sub"></div>' +
+        '<div class="np-sub np-sub-album" id="np-album"></div>' +   // スマホ版 v8.25.8：曲名の下にアーティスト、その下にアルバム（前は「アーティスト ・ アルバム」の1行）
         '<div class="np-label" id="np-label"></div>' +
         '<div class="np-lyrics" id="np-lyrics" aria-live="off"></div>' +
         '<div class="np-seek"><span class="np-time" id="np-time">0:00</span><input type="range" id="np-seek" min="0" max="1000" value="0" step="1" aria-label="再生位置"><span class="np-time" id="np-dur">0:00</span></div>' +
@@ -188,14 +189,18 @@ function npRender() {
   if (!np.open) return;
   var path = player.currentPath, t = path ? library.byPath[path] : null;
   document.getElementById('np-title').textContent = path ? (t ? t.title : stripExt(splitPath(path).name)) : '曲が選ばれていません';
-  var sub = '';
+  // スマホ版 v8.25.8：アーティスト（#np-sub）とアルバム（#np-album）を別の行に。無い行は隠す
+  var ar = '', al = '';
   if (t) {
-    var ar = t.artist ? '<a href="#" class="np-link" data-np-go="artist" data-v="' + escapeHtml(artistNameOf(t) || t.artist) + '" title="アーティストの画面を開く">' + escapeHtml(t.artist) + '</a>' : '';
-    var al = t.album ? '<a href="#" class="np-link" data-np-go="album" data-v="' + escapeHtml(t.path) + '" title="アルバムの曲一覧を開く">' + escapeHtml(t.album) + '</a>' : '';
-    sub = [ar, al].filter(Boolean).join('<span class="np-dot"> ・ </span>');
+    ar = t.artist ? '<a href="#" class="np-link" data-np-go="artist" data-v="' + escapeHtml(artistNameOf(t) || t.artist) + '" title="アーティストの画面を開く">' + escapeHtml(t.artist) + '</a>' : '';
+    al = t.album ? '<a href="#" class="np-link" data-np-go="album" data-v="' + escapeHtml(t.path) + '" title="アルバムの曲一覧を開く">' + escapeHtml(t.album) + '</a>' : '';
   }
-  document.getElementById('np-sub').innerHTML = sub || (path ? '' : '曲一覧やプレイリストの ▶ で再生します');
-  document.getElementById('np-label').textContent = player.label ? player.label + (player.queue.length ? '　' + (player.index + 1) + ' / ' + player.queue.length : '') : '';
+  var subH = ar || (path ? '' : '曲一覧やプレイリストの ▶ で再生します');
+  var subEl = document.getElementById('np-sub'), albEl = document.getElementById('np-album');
+  subEl.innerHTML = subH; subEl.style.display = subH ? '' : 'none';
+  albEl.innerHTML = al; albEl.style.display = al ? '' : 'none';
+  // スマホ版 v8.25.8：「アルバム：○○」などの名前は出さず、何曲目か（1 / 10）だけ
+  document.getElementById('np-label').textContent = (path && player.queue.length) ? (player.index + 1) + ' / ' + player.queue.length : '';
   // ジャケット（アルバムカードと同じ控えの画像）
   var artEl = document.getElementById('np-art');
   if (np.path !== path) {
