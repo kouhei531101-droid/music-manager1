@@ -14,6 +14,9 @@
    ・使えない端末（requestFullscreen・screen.orientation.lock が無い、タッチの無い PC、iPhone など）ではボタンを出さない。
      押したあとに失敗したときは、全画面を戻して「この端末では使えません」のトースト
    ・保存するものは無い（設定・バックアップには関わらない）
+   ・スマホ版 v8.25.10：再生画面を開いたら、最初から全画面にする（openNowPlaying を包む）。
+     曲の再生・ジャケット・再生中ボタンを押した直後（利用者の操作のあと）だけ。操作のあとでないときや失敗したときは、
+     お知らせを出さずに今までどおりの表示のまま（全画面ボタンで入れる）。全画面ボタンで終わらせても、次に開いたときはまた全画面
    ========================================================= */
 
 var npFs = { on: false, sensing: false, cur: '', cand: '', candSince: 0, motionOk: false, locking: false };
@@ -69,24 +72,26 @@ function npFsToggle() {
   if (_npfsElement()) { npFsExit(); return; }
   npFsEnter();
 }
-function npFsEnter() {
+// silent：再生画面を開いたときの自動の全画面（v8.25.10）。失敗してもお知らせを出さない
+function npFsEnter(silent) {
   var de = document.documentElement, req = _npfsReq(de);
-  if (!req || !npFsSupported()) { showToast('この端末では使えません'); return; }
+  var toast = function () { if (!silent) showToast('この端末では使えません'); };
+  if (!req || !npFsSupported()) { toast(); return; }
   var p;
-  try { p = req.call(de, { navigationUI: 'hide' }); } catch (e) { console.warn('全画面にできません', e); showToast('この端末では使えません'); return; }
+  try { p = req.call(de, { navigationUI: 'hide' }); } catch (e) { console.warn('全画面にできません', e); toast(); return; }
   Promise.resolve(p).then(function () {
     npFs.on = true;
     // 最初は今の画面の向きで固定し、あとはセンサーで切り替える
     var t = (screen.orientation && screen.orientation.type) || 'portrait-primary';
     if (t.indexOf('portrait') === 0) t = 'portrait-primary';
     return _npfsLock(t).then(function (ok) {
-      if (!ok) { showToast('この端末では使えません'); npFsExit(); return; }
+      if (!ok) { toast(); npFsExit(); return; }
       _npfsStartSensor();
       _npfsBtnUi();
     });
   }).catch(function (e) {
     console.warn('全画面にできません', e);
-    showToast('この端末では使えません');
+    toast();
     _npfsCleanup();
   });
 }
@@ -179,6 +184,19 @@ document.addEventListener('visibilitychange', function () {
     window._npEnsureDom = function () {
       var r = f.apply(this, arguments);
       try { _npfsEnsureBtn(); } catch (e) { console.warn(e); }
+      return r;
+    };
+  }
+  // 再生画面を開いたとき：最初から全画面にする（v8.25.10。利用者の操作の直後だけ。失敗しても何も出さない）
+  var o = window.openNowPlaying;
+  if (typeof o === 'function') {
+    window.openNowPlaying = function () {
+      var was = typeof np !== 'undefined' && np.open;
+      var r = o.apply(this, arguments);
+      try {
+        var ua = navigator.userActivation;
+        if (!was && np.open && !_npfsElement() && npFsSupported() && !(ua && !ua.isActive)) npFsEnter(true);
+      } catch (e) { console.warn(e); }
       return r;
     };
   }
