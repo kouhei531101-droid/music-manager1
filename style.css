@@ -4145,3 +4145,73 @@ body.alb-fab-on #main { padding-bottom: calc(var(--player-h) + var(--lyr-bottom)
 @media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   #now-playing.np-sp-mode .np-sp-big { --u: min(calc(100cqw - 20px), calc((100cqh - 12px) / 0.75), 560px); left: 50%; transform: translate(-50%, -50%); }
 }
+
+/* ---------- スマホ版 v8.25.11：shuffle（ジャケットのタイルが入れ替わっていく画面。98-shuffle-wall.js。PC 版 v8.7.102 と同じ見た目） ---------- */
+.shw-cap2 { margin-left: 14px; }
+.shw-hint { margin-left: auto; font-size: 12px; color: var(--text-sub); }
+@media (max-width: 760px) { .shw-hint { display: none; } }
+.shw-body { padding: 4px 16px 0; }
+.shw-wall { display: grid; perspective: 1400px; }
+.shw-tile { position: relative; display: block; padding: 0; border: none; border-radius: 10px; background: transparent; cursor: pointer;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s, box-shadow 0.25s;
+  opacity: 0; transform: scale(0.85); }
+.shw-tile.is-in { opacity: 1; transform: none; }
+.shw-tile.is-moving { z-index: 3; box-shadow: 0 14px 34px -8px rgb(0 0 0 / 0.55); }
+.shw-card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.45, 0.05, 0.25, 1); border-radius: inherit; }
+.shw-face { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--surface-2); box-shadow: 0 3px 10px -4px rgb(0 0 0 / 0.45); }
+.shw-face img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
+.shw-f1 { transform: rotateY(180deg); }
+.shw-ax-x .shw-f1 { transform: rotateX(180deg); }
+.shw-noart { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 100%; padding: 10px; box-sizing: border-box;
+  background: linear-gradient(135deg, hsl(var(--h) 45% 32%), hsl(calc(var(--h) + 50) 50% 20%)); color: hsl(var(--h) 60% 88%);
+  font-size: 12px; font-weight: 700; text-align: center; line-height: 1.35; }
+.shw-noart svg { width: 28px; height: 28px; opacity: 0.7; }
+.shw-noart span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* マウスを乗せたとき：少し浮いて、名前と再生のマーク */
+.shw-info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 1px; padding: 22px 9px 8px;
+  border-radius: 0 0 10px 10px; background: linear-gradient(transparent, rgb(0 0 0 / 0.78)); color: #fff; text-align: left;
+  opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.shw-name { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shw-artist { font-size: 11px; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shw-play { position: absolute; top: 50%; left: 50%; z-index: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  border-radius: 50%; background: rgb(0 0 0 / 0.55); color: #fff; opacity: 0; transform: scale(0.8); transition: opacity 0.2s, transform 0.2s; pointer-events: none;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.shw-play svg { width: 18px; height: 18px; margin-left: 2px; }
+.shw-tile:hover, .shw-tile:focus-visible { z-index: 2; }
+@media (hover: hover) {
+  .shw-tile.is-in:hover { transform: scale(1.05); }
+  .shw-tile:hover .shw-face { box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.6); }
+  .shw-tile:hover .shw-info, .shw-tile:hover .shw-play { opacity: 1; transform: none; }
+}
+.shw-tile:focus-visible .shw-info { opacity: 1; transform: none; }
+/* スマホ：タップで選んだタイル（もう1回タップで再生） */
+.shw-tile.is-sel { z-index: 2; }
+.shw-tile.is-in.is-sel { transform: scale(1.06); }
+.shw-tile.is-sel .shw-face { box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.7), 0 0 0 2px #fff; }
+.shw-tile.is-sel .shw-info, .shw-tile.is-sel .shw-play { opacity: 1; transform: none; }
+.shw-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* 再生中のアルバム */
+.shw-tile.is-playing .shw-face { box-shadow: 0 0 0 3px var(--primary), 0 0 22px 2px var(--primary-dim); }
+.shw-tile.is-playing::after { content: "♪"; position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--primary); color: #fff; font-size: 12px; box-shadow: 0 2px 6px rgb(0 0 0 / 0.4); }
+@media (max-width: 700px) { .shw-body { padding: 4px 8px 0; } }
+@media (prefers-reduced-motion: reduce) { .shw-card, .shw-tile { transition-duration: 0.01s; } }
+
+/* スマホ幅：見出しのボタンはアイコンだけ・説明の文は隠す・タイルの角を小さく */
+.shw-btn-label { display: inline; }
+#shw-pause svg, #shw-playall svg, #shw-reshuffle svg { flex: none; }
+@media (max-width: 760px) {
+  #page-shuffle .shw-btn-label { display: none; }
+  #page-shuffle .header-actions .btn-ghost-small { min-width: 38px; justify-content: center; padding-left: 9px; padding-right: 9px; }
+  #page-shuffle .filter-bar .sort-row { flex-wrap: wrap; row-gap: 6px; }
+  .shw-cap2 { margin-left: 6px; }
+  .shw-tile, .shw-info { border-radius: 7px; }
+  .shw-info { border-radius: 0 0 7px 7px; padding: 16px 6px 5px; }
+  .shw-name { font-size: 11px; }
+  .shw-artist { font-size: 10px; }
+  .shw-play { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+  .shw-tile.is-playing::after { width: 18px; height: 18px; font-size: 10px; top: 4px; right: 4px; }
+  .shw-noart { font-size: 10px; }
+  .shw-noart svg { width: 20px; height: 20px; }
+}
