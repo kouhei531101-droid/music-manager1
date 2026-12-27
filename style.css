@@ -4220,3 +4220,46 @@ html.np-tilt { overflow: hidden; height: 100%; scrollbar-gutter: auto; backgroun
 html.np-tilt body { position: fixed; top: 0; left: 0; margin: 0; box-sizing: border-box; min-width: 0; min-height: 0; max-width: none; max-height: none; overflow: hidden; transform-origin: 0 0; }
 /* 回している間は、バーを動かす向きが画面の縦になる。ブラウザのスクロールに取られないようにする */
 html.np-tilt input[type="range"] { touch-action: none !important; }
+
+/* ---------- スマホ版 v8.25.16：各画面のヘッダーを1行・最小限に ----------
+   ・スマホの並び（縦・横とも）では、ヘッダーを高さ 40px の1行にする（前は縦向きで 70〜114px、横向きで 44〜49px）
+     左から 戻るボタン・画面の名前・件数、右端にその画面のボタン／フィルターアイコン
+   ・ヘッダーのアプリ名（MUSIC と版番号）はスマホの並びでは出さない（版番号は「version」の画面で見られる）
+   ・長いボタンの名前は短く（.hd-long を隠し .hd-short を出す）。右上の「ヘッダーの名前のコピー」（□）は、ほかの □ と同じ小さな印に */
+.hd-short { display: none; }
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .page-header { flex-wrap: nowrap; gap: 6px; padding: 4px 8px; min-height: 40px; box-sizing: border-box; }
+  .page-header .hdr-brand { display: none; }
+  .page-header .nav-back-wrap { margin-right: 0; }
+  .page-header h1, #page-albums .page-header h1 { position: static; transform: none; flex: 0 1 auto; min-width: 0; padding: 0 2px; font-size: 19px; line-height: 1.2; text-align: left; letter-spacing: 0.01em; }
+  .page-header .count-badge { flex: none; font-size: 11px; padding: 0 7px; line-height: 18px; white-space: nowrap; }
+  .page-header .header-actions, #page-albums .page-header .header-actions { flex: 1 1 auto; width: auto; min-width: 0; margin-left: auto; gap: 4px; flex-wrap: nowrap; justify-content: safe flex-end;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .page-header .header-actions::-webkit-scrollbar { display: none; }
+  .page-header .header-actions > * { flex: none; }
+  .page-header .btn-ghost-small, .page-header .btn-add { height: 32px; min-height: 0; padding: 0 10px; font-size: 12.5px; line-height: 1; gap: 5px; white-space: nowrap; box-shadow: none; }
+  .page-header .btn-ghost-icon, .page-header .alb-ficon, #page-shuffle .page-header .header-actions .btn-ghost-small { width: 32px; min-width: 0; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .page-header .btn-ghost-small[hidden], .page-header .alb-ficon[hidden] { display: none; }
+  .page-header .btn-ghost-small svg, .page-header .btn-add svg { width: 16px; height: 16px; }
+  .page-header .alb-ficons { gap: 4px; }
+  .page-header .alb-ficons.is-search { flex: 1 1 auto; }
+  .page-header .alb-hsearch, .page-header .alb-hsearch-close { height: 32px; }
+  .page-header .alb-hsearch-close { width: 32px; }
+  .page-header .ui-label-tag-header-badge { top: 1px !important; right: 1px !important; width: 12px; height: 12px; min-width: 0; min-height: 0; padding: 0; font-size: 8px; line-height: 1; border-radius: 3px; opacity: 0.6; }
+  .hd-long { display: none; }
+  .hd-short { display: inline; }
+}
+/* album：アイコンが多いので、少し細くして1行に収める（長押しで出る名前の吹き出しが切れないよう、はみ出しは隠さない） */
+@media (max-width: 420px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  #page-albums .page-header { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  #page-albums .page-header .btn-ghost-icon, #page-albums .page-header .alb-ficon { width: 29px; }
+  #page-albums .page-header .alb-ficons, #page-albums .page-header .header-actions { gap: 3px; }
+  #page-albums .page-header .count-badge { padding: 0 5px; font-size: 10.5px; }
+}
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  #page-albums .page-header .header-actions { overflow: visible; }
+  #page-albums .page-header h1 { flex: none; }
+  .page-header #alb-back-btn:not([hidden]) { display: block; flex: 0 1 auto; min-width: 0; line-height: 30px; overflow: hidden; text-overflow: ellipsis; }   /* 「（アーティスト名）」に戻る が長いとき */
+  .page-header #alb-back-btn svg { vertical-align: -3px; margin-right: 4px; }
+}
+@media (max-width: 380px) { #page-albums .page-header .count-badge { display: none; } }

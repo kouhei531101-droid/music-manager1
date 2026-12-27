@@ -649,7 +649,7 @@ function _setAlbumBackBtn(show) {
   var toArtist = albView.ret && albView.ret.page === 'artists';
   var toNew = albView.ret && albView.ret.page === 'newsongs';   // new songs のアルバム表示から開いたとき（v4.2）
   var toWes = albView.ret && albView.ret.page === 'western';   // Western music から開いたとき（v5.0）
-  b.innerHTML = ICONS.up + (toArtist ? '「' + escapeHtml(albView.ret.artistLabel) + '」に戻る' : toNew ? 'new songs に戻る' : toWes ? 'Western music に戻る' : 'アルバム一覧に戻る');
+  b.innerHTML = ICONS.up + (toArtist ? '「' + escapeHtml(albView.ret.artistLabel) + '」に戻る' : toNew ? 'new songs に戻る' : toWes ? 'Western music に戻る' : '<span class="hd-long">アルバム</span>一覧に戻る');
 }
 // アルバムを開く。ret：戻り先（省略すると、今のアルバム一覧のスクロール位置と表示枚数を覚える）
 function openAlbum(a, ret) {

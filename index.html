@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261227-3">
+<link rel="stylesheet" href="style.css?v=20261227-4">
 <!-- 表示モード（スマホ版 v8.24.1。00-view-mode.js）：style.css の直後・最初の描画の前に、スマホ表示／PC表示を当てる -->
 <script src="js/00-view-mode.js?v=20261227-3"></script>
 <!-- 画面の色（v3.7。v8.24.3 で色テーマを追加）：最初の描画の前にブラックモード・色テーマを当てる（白→黒のちらつきを防ぐ）。保存場所は musicManager_ui の theme -->
@@ -124,7 +124,7 @@
         <span class="count-badge" id="alb-count"></span>
         <div class="header-actions">
           <!-- アルバム一覧に戻る（アルバムの曲一覧を開いている間だけ表示） -->
-          <button class="btn-ghost-small" id="alb-back-btn" onclick="backToAlbumList()" hidden><span data-icon="up"></span>アルバム一覧に戻る</button>
+          <button class="btn-ghost-small" id="alb-back-btn" onclick="backToAlbumList()" hidden><span data-icon="up"></span><span class="hd-long">アルバム</span>一覧に戻る</button>
           <button class="btn-ghost-small btn-ghost-icon" data-rescan onclick="rescanLibraryFromUi()" title="読み直す" aria-label="読み直す"><span data-icon="refresh"></span></button>
         </div>
       </div>
@@ -207,7 +207,7 @@
         <span class="count-badge" id="lib-count"></span>
         <!-- ヘッダーの操作エリア -->
         <div class="header-actions">
-          <button class="btn-ghost-small" onclick="playAllVisible()"><span data-icon="play"></span>表示中の曲を再生</button>
+          <button class="btn-ghost-small" onclick="playAllVisible()" title="表示中の曲を再生" aria-label="表示中の曲を再生"><span data-icon="play"></span><span class="hd-long">表示中の曲を</span>再生</button>
           <!-- シャッフル再生ボタン（v7.5。47-shuffle-play.js） -->
           <button class="btn-ghost-small btn-ghost-icon shuffle-play-btn" id="lib-shuffle" title="シャッフル再生：表示中の曲をばらばらの順で再生します（シャッフルをオンにします）" aria-label="シャッフル再生"><span data-icon="shuffle"></span></button>
           <button class="btn-ghost-small btn-ghost-icon" data-rescan onclick="rescanLibraryFromUi()" title="読み直す" aria-label="読み直す"><span data-icon="refresh"></span></button>
@@ -243,7 +243,7 @@
         <h1>playlist</h1>
         <span class="count-badge" id="pl-count"></span>
         <div class="header-actions">
-          <button class="btn-add" onclick="createPlaylistInteractive()"><span data-icon="plus"></span>新しいプレイリスト</button>
+          <button class="btn-add" onclick="createPlaylistInteractive()" title="新しいプレイリストを作る" aria-label="新しいプレイリスト"><span data-icon="plus"></span><span class="hd-long">新しいプレイリスト</span><span class="hd-short">新規</span></button>
         </div>
       </div>
       <div class="page-body pl-layout">
@@ -432,7 +432,7 @@
         <span class="page-header-icon" data-icon="folder"></span>
         <h1>file</h1>
         <div class="header-actions">
-          <button class="btn-ghost-small" id="org-undo-btn" onclick="undoLastOperation()"><span data-icon="undo"></span>直前の操作を元に戻す</button>
+          <button class="btn-ghost-small" id="org-undo-btn" onclick="undoLastOperation()"><span data-icon="undo"></span><span class="hd-long">直前の操作を</span>元に戻す</button>
         </div>
       </div>
       <div class="page-body">
@@ -860,9 +860,9 @@
 <script src="js/08-organizer.js?v=20261206-1"></script>
 <script src="js/09-file-ops.js?v=20261206-1"></script>
 <script src="js/10-settings-backup.js?v=20261206-1"></script>
-<script src="js/11-changelog.js?v=20261227-3"></script>
+<script src="js/11-changelog.js?v=20261227-4"></script>
 <script src="js/13-artwork.js?v=20261206-1"></script>
-<script src="js/14-albums.js?v=20261206-1"></script>
+<script src="js/14-albums.js?v=20261227-4"></script>
 <script src="js/15-lyrics.js?v=20261206-1"></script>
 <script src="js/16-tag-writer.js?v=20261206-1"></script>
 <script src="js/17-tag-edit.js?v=20261206-1"></script>
