@@ -3060,23 +3060,21 @@ body.alb-fab-on #main { padding-bottom: calc(var(--player-h) + var(--lyr-bottom)
   #now-playing .np-controls { gap: 10px; }
 }
 
-/* ---------- スマホ版 v8.9：ソートキーの枠の中を3行の横スライドに（38-album-groups.js の .album-sk-cards）----------
+/* ---------- スマホ版 v8.9：ソートキーの枠の中を1行の横スライドに（38-album-groups.js の .album-sk-cards）----------
    ・グループの切り替えが「ソートキー（枠で囲む）」のとき、スマホ幅ではソートキーの枠の中のアルバムカードを縦に並べず、
-     3行で横に並べて、枠の中だけ横にスクロールする（Pin の区切り〔スマホ版 v8.7.7〕と同じ作り。scroll-snap で1列ずつ止まる）
-   ・並び順は列ごとに上から下へ（1列目の上・中・下 → 2列目 …）。並べ替えの設定どおりの順番は変えない
+     1行で横に並べて、枠の中だけ横にスクロールする（Pin の区切り〔スマホ版 v8.7.7〕と同じ作り。scroll-snap で1列ずつ止まる）
+   ・並び順は左から右へ。並べ替えの設定どおりの順番は変えない
    ・カードの幅は、枠の中に 2.4列分見える大きさ（次の列が少し見切れて、横に続くと分かる）。カードのボタンは通常のカードと同じ大きさ
-   ・枚数が少ない枠：3枚以下は1行の横並び、4枚以上は2行（スマホ版 v8.25.9 で3行から2行に）
+   ・行の数：枚数によらずいつも1行（スマホ版 v8.25.9 で3行から2行、v8.25.13 で2行から1行に）
    ・枠の見た目・見出し（ラベル・代表ジャケットを選ぶボタン）は今までどおり。ページ全体には横スクロールを出さない */
 @media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .album-sk-grid .album-sk-cluster { min-width: 0; }
   .album-sk-cluster > .album-sk-cards {
-    min-width: 0; grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(2, auto);   /* スマホ版 v8.25.9：3行 → 2行 */
+    min-width: 0; grid-template-columns: none; grid-auto-flow: column; grid-template-rows: auto;   /* スマホ版 v8.25.13：2行 → 1行 */
     grid-auto-columns: calc((100% - 20px) / 2.4); gap: 12px 10px;
     overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
   .album-sk-cluster > .album-sk-cards::-webkit-scrollbar { display: none; }
-  .album-sk-cluster > .album-sk-cards:not(:has(> :nth-child(4))) { grid-template-rows: auto; }          /* 3枚以下：1行 */
-  /* スマホ版 v8.25.9：4枚以上は2行（上の repeat(2, auto)） */
   .album-sk-cluster > .album-sk-cards > .album-card { scroll-snap-align: start; min-width: 0; }
 }
 

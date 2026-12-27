@@ -285,7 +285,8 @@ function _parseId3v2(buf, out) {
     var size = ver === 2 ? _u24be(data, pos + 3) : (ver === 4 ? _syncsafe(data, pos + 4) : _u32be(data, pos + 4));
     var fmt = ver === 2 ? 0 : data[pos + 9];
     var start = pos + hdrLen, end = start + size;
-    if (size <= 0 || end > data.length) break;
+    if (end > data.length) break;
+    if (size <= 0) { pos = end; continue; }                   // 中身が空の項目（WOAF など）は飛ばして先を読む（v8.25.12）
     var body = data.subarray(start, end), skip = false;
     if (ver === 3) {
       if (fmt & 0xC0) skip = true;                             // 圧縮・暗号化は読まない
@@ -363,7 +364,7 @@ async function _readId3Sparse(file, size, ver, flags) {
     if (!/^[A-Z0-9]+$/.test(id)) break;
     var fsz = ver === 4 ? _syncsafe(buf, pos + 4) : _u32be(buf, pos + 4);
     var end = pos + 10 + fsz;
-    if (fsz <= 0 || end > size) break;
+    if (end > size) break;                                    // 中身が空の項目は飛ばして先を読む（v8.25.12）
     if (id !== 'APIC') await need(pos + 10, end);   // 画像以外の中身は読む
     pos = end;
   }
