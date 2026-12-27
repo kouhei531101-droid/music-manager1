@@ -48,7 +48,15 @@ function viewModeForced() {
 var _vm = { forced: false, rules: null, mqls: {} };
 
 // メディアクエリの条件の文字を書き換える（スマホ表示を当てていないときはそのまま）
+// _vm.swap：再生画面を傾けて回している間（99-np-tilt.js）は、幅と高さ・縦と横も入れ替える
 function vmMq(text) {
+  var q = _vmMqForced(text);
+  if (!_vm.swap) return q;
+  return String(q)
+    .replace(/\b(min-|max-)?(width|height)(?=\s*:)/g, function (m, p, a) { return (p || '') + (a === 'width' ? 'height' : 'width'); })
+    .replace(/(orientation\s*:\s*)(landscape|portrait)/g, function (m, p, a) { return p + (a === 'landscape' ? 'portrait' : 'landscape'); });
+}
+function _vmMqForced(text) {
   if (!_vm.forced) return text;
   return String(text)
     .replace(/\(\s*max-width\s*:\s*(700|760|900|1000)px\s*\)/g, '(min-width: 0px)')
@@ -93,7 +101,7 @@ function applyViewMode() {
   document.documentElement.classList.toggle('view-mobile', _vm.forced);
   var list = _vmCollectRules();
   list.forEach(function (it) {
-    var want = _vm.forced ? vmMq(it.orig) : it.orig;
+    var want = vmMq(it.orig);
     try { if (it.rule.media.mediaText !== want) it.rule.media.mediaText = want; } catch (e) { /* 書き換えられないときはそのまま */ }
   });
   return _vm.forced;

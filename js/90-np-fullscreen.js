@@ -153,15 +153,18 @@ function _npfsOnOrient(ev) {
   _npfsFeed(-Math.cos(b) * Math.sin(c), Math.sin(b));
 }
 // x, y（重力の大きさを 1 とした、画面の面の中の「上」の向き）から、向きを決める
-function _npfsFeed(x, y) {
-  if (!npFs.on || !_npfsElement()) return;
-  if (Math.sqrt(x * x + y * y) < NPFS_MIN_TILT) { npFs.cand = ''; return; }   // 平らに近い：判断しない
+function _npfsWant(x, y) {
+  if (Math.sqrt(x * x + y * y) < NPFS_MIN_TILT) return '';   // 平らに近い：判断しない
   var a = Math.atan2(x, y) * 180 / Math.PI;   // 0°＝縦（上が上）、＋90°＝右の辺が上、−90°＝左の辺が上
-  var want = '';
-  if (Math.abs(a) <= 30) want = 'portrait-primary';
-  else if (a >= 60 && a <= 120) want = 'landscape-primary';     // 左に倒した（端末の上が左）
-  else if (a <= -60 && a >= -120) want = 'landscape-secondary'; // 右に倒した（端末の上が右）
-  // 境目・逆さまのときは今のまま
+  if (Math.abs(a) <= 30) return 'portrait-primary';
+  else if (a >= 60 && a <= 120) return 'landscape-primary';     // 左に倒した（端末の上が左）
+  else if (a <= -60 && a >= -120) return 'landscape-secondary'; // 右に倒した（端末の上が右）
+  return '';   // 境目・逆さまのときは今のまま
+}
+function _npfsFeed(x, y) {
+  var want = _npfsWant(x, y);
+  // 全画面でないとき：画面の中身を回して縦横を切り替える（99-np-tilt.js。スマホ版 v8.25.15）
+  if (!npFs.on || !_npfsElement()) { if (typeof npTiltFeed === 'function') npTiltFeed(want); return; }
   if (!want || want === npFs.cur) { npFs.cand = ''; return; }
   var now = Date.now();
   if (want !== npFs.cand) { npFs.cand = want; npFs.candSince = now; return; }
